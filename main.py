@@ -8,6 +8,10 @@ from telethon import TelegramClient, events, Button, errors
 from telethon.sessions import StringSession
 from telethon.tl.types import PeerChannel
 
+# FIX: Python 3.14 me automatic event loop nahi banta, isliye pehle khud banao
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
+
 # =========================================================
 # CONFIG (sab Render Environment Variables se aata hai)
 # =========================================================
@@ -292,5 +296,6 @@ async def main():
 
 if __name__ == "__main__":
     threading.Thread(target=run_web_server, daemon=True).start()
-    asyncio.run(main())
-                    
+    # FIX: asyncio.run() naya loop banata hai; upar wala hi loop use karo
+    loop.run_until_complete(main())
+    
