@@ -1,0 +1,5 @@
+downloads/
+settings.json
+.env
+__pycache__/
+*.session
