@@ -602,9 +602,12 @@ async def transfer(chat, msg_id, dest_client, dest, job_dir):
     try:
         # sirf photo/document (video, audio, file) download karo.
         # link preview, poll, location waghera ko media nahi maante.
+        t0 = t1 = time.time()
         if message.photo or message.document:
             os.makedirs(mdir, exist_ok=True)
+            t0 = time.time()
             path = await user.download_media(message, file=mdir + os.sep)
+            t1 = time.time()
 
         if path:
             if len(raw) <= 1024:
@@ -620,6 +623,18 @@ async def transfer(chat, msg_id, dest_client, dest, job_dir):
                 await dest_client.send_message(
                     dest, raw, formatting_entities=ents, link_preview=False
                 )
+            # SPEED LOG (Render Logs me dikhega)
+            t2 = time.time()
+            try:
+                mb = os.path.getsize(path) / 1048576
+                print(
+                    f"ID {msg_id}: {mb:.1f}MB | "
+                    f"down {t1 - t0:.1f}s ({mb / max(t1 - t0, 0.1):.2f} MB/s) | "
+                    f"up {t2 - t1:.1f}s ({mb / max(t2 - t1, 0.1):.2f} MB/s)",
+                    flush=True,
+                )
+            except Exception:
+                pass
             return "sent"
 
         if raw:
